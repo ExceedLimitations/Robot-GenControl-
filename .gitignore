@@ -1,0 +1,24 @@
+# PlatformIO, editor and local build output
+.pio/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+*.log
+.DS_Store
+Thumbs.db
+
+# Local credentials
+/include/robot_secrets.h
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local task notes and distribution archives
+/INTEGRATE_IR_REMOTE.md
+/RobotStudio*.zip
