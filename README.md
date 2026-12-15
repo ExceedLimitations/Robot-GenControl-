@@ -6,13 +6,29 @@ Robot Studio runs on an ESP32 and controls 16 servo channels through a PCA9685. 
 
 ![Robot Studio dashboard with Lunge 1, Lunge 2, Walk 5 s, gestures, poses and routines](dashboard-preview.png)
 
-## Build the firmware
+## Set up Robot Studio on another computer
 
-Open the folder containing [platformio.ini](platformio.ini) in VS Code with PlatformIO IDE, or use the PlatformIO CLI. The default board is the classic ESP32 Dev Module (`esp32dev`). The first build downloads the Arduino framework and libraries.
+**Already have a working robot?** To use its dashboard from a new computer, join `Humanoid-Control` with the robot's existing password and open [http://192.168.4.1](http://192.168.4.1). Stay connected if prompted about internet access. You can skip the software installation and firmware upload. Saved poses, routines and IR assignments live on the ESP32 and stay with that board.
 
-1. Copy [include/robot_secrets.example.h](include/robot_secrets.example.h) to `include/robot_secrets.h` if the local file is missing.
-2. Set `AP_PASSWORD` in the local copy to a private Wi-Fi password of 8 to 63 characters. Leave the example empty. Git ignores the local file and the build output. Keep firmware binaries private because they contain the password.
-3. Run `pio run -e esp32dev` or select **PlatformIO Build**.
+### Install the development tools
+
+1. Extract the project ZIP into a writable folder or clone the repository with Git. If copying files manually, leave out `.pio/`, `.vscode/` and `include/robot_secrets.h`. Keep `src/`, `include/` and `platformio.ini` together.
+2. Install [Visual Studio Code](https://code.visualstudio.com/) and the [PlatformIO IDE extension](https://marketplace.visualstudio.com/items?itemName=platformio.platformio-ide). On Debian or Ubuntu, install `python3-venv` first. Wait for PlatformIO to finish installing and reload VS Code if prompted. The [extension includes the PlatformIO CLI](https://docs.platformio.org/en/latest/integration/ide/vscode.html).
+3. Choose **File → Open Folder** and select the folder containing [platformio.ini](platformio.ini). The root `.ino` sketches are standalone references. The project already includes the dashboard in `include/interface.h`.
+
+### Configure Wi-Fi and build
+
+You can build without connecting the ESP32. Stay online for the first build so PlatformIO can download the ESP32 toolchain, Arduino framework and libraries listed in `platformio.ini`.
+
+1. In `include/`, duplicate [robot_secrets.example.h](include/robot_secrets.example.h) as `robot_secrets.h` if the local file is missing. Leave the example unchanged.
+2. In the new file, enter a private password of 8 to 63 printable ASCII characters between the empty quotes in `AP_PASSWORD[] = ""`. Use the existing robot password if you want devices to reconnect after upload. This password is for the ESP32's own Wi-Fi network. Git ignores the local header and build output. Keep both private because the firmware contains the password.
+3. In VS Code, open **PlatformIO → Project Tasks → esp32dev → General → Build**. Alternatively, run the following in the PlatformIO terminal from the folder containing `platformio.ini`.
+
+   ```sh
+   pio run -e esp32dev
+   ```
+
+Look for **SUCCESS** and `.pio/build/esp32dev/firmware.bin`. If `pio` is unavailable in a regular terminal, use the extension's terminal or the **Build** task. If the compiler reports `robot_secrets.h` missing, check the filename for an extra `.txt` extension.
 
 ## Connect the controller
 
@@ -26,12 +42,21 @@ Open the folder containing [platformio.ini](platformio.ini) in VS Code with Plat
 
 **Before powering the servos**, verify the channel mapping, standing pose, and per-joint limits in [src/main.cpp](src/main.cpp). The default 0 to 180 degree command range has not been verified against the hardware. There is no position or balance feedback. The controller has no mapping for a seventeenth joint.
 
-1. Back up the current firmware and settings. Disconnect actuator power and connect the ESP32 over USB. Uploading with `pio run -e esp32dev -t upload` replaces the running firmware.
-2. Run `pio device monitor`. If the PCA9685 is missing, the controller stops before starting Wi-Fi. Check its logic power, common ground, I2C address and wiring.
+1. Back up the current firmware and settings. Disconnect actuator power and connect the classic ESP32 Dev Module (`esp32dev`) with a USB data cable. Close any serial monitor. Select **Upload** under the same PlatformIO tasks or run `pio run -e esp32dev -t upload`. This replaces the running firmware.
+2. Select **Monitor** or run `pio device monitor -b 115200`. Press **EN/Reset** if you missed the startup messages. Look for `Robot Studio v1` and `Initial state: PWM OFF`. If the PCA9685 is missing, the controller stops before starting Wi-Fi. Check its logic power, common ground, I2C address and wiring.
 3. Join `Humanoid-Control` with the configured password. Open the address printed on Serial, usually [192.168.4.1](http://192.168.4.1). Stay connected if your device reports no internet access.
 4. For powered tests, support the robot off the ground. Use a separate servo supply with a common ground and keep a physical power cutoff accessible. Start with small movements.
 
 **Stop Motion** holds the last commanded position during playback. **Disable signals** removes PWM and can cause the robot to fall. Neither control disconnects actuator power.
+
+### If the USB connection fails
+
+Run `pio device list` before and after connecting the board to identify its port. If no new port appears, try another USB data cable and check the board manufacturer's USB-to-serial driver instructions. If PlatformIO picks the wrong port, substitute the port you found for `COM5` in both commands below.
+
+```sh
+pio run -e esp32dev -t upload --upload-port COM5
+pio device monitor --port COM5 -b 115200
+```
 
 ## Robot actions
 
