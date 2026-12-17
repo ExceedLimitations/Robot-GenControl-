@@ -152,3 +152,5 @@ Both interfaces share the last commanded angles. The dashboard shows **Partial o
 | [backup/robot-calibration.ino](backup/robot-calibration.ino) | Original calibration sketch, excluded from the build |
 
 After editing `dashboard.html`, run `python update_interface.py` and commit both the HTML and the regenerated header. Rebuild and upload the firmware to update the dashboard served by the ESP32.
+
+**[Robot Studio project documentation (Google Docs)](https://docs.google.com/document/d/1oG6MCCzbX3_XXGlFYhK8_BYuS-yUwdCX/edit?usp=sharing&ouid=114872400088711259356&rtpof=true&sd=true)**
